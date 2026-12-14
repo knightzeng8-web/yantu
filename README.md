@@ -1,5 +1,5 @@
 # 研途手记（Yantu）
-
+考研时间规划
 本地优先的学习规划系统：**一个 SQLite 库 + 一个本地网页 + 一份每日简报**。
 可选接上 Gmail 助手（「学习秘书」）把任务、笔记、附件从邮件里收进来，
 再可选接上本地 RAG（[rag-lab](https://github.com/knightzeng8-web/rag-lab)）把资料内容检索出来喂给简报。
