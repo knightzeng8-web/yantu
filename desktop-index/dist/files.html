@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#103c35">
+  <meta name="description" content="集中检索你选定的本地文件夹。">
+  <title>文件库 · 研途手记</title>
+  <link rel="icon" href="./icon-192.png">
+  <link rel="manifest" href="./app.webmanifest">
+  <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./planner.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="文件来源">
+      <div class="brand"><img src="./icon-192.png" alt="" width="38" height="38"><span>研途手记</span></div>
+      <nav class="plan-nav" aria-label="工作区"><a href="./">学习手记</a><a aria-current="page" href="./files.html">文件库</a><a href="./upload.html">投递箱</a><a href="./brief.html">简报</a><a href="http://127.0.0.1:8767/planner">时间管理</a></nav>
+      <div class="sources">
+        <h2>文件夹</h2>
+        <button id="all-folders" class="source active" type="button" aria-pressed="true">
+          <span class="folder-symbol"></span><span>全部文件夹</span><span id="total-count" class="count">0</span>
+        </button>
+        <div id="folder-list"></div>
+      </div>
+      <div class="sidebar-footer">
+        <button type="button" class="install" id="import-folder">导入文件夹</button>
+        <button type="button" class="install" id="install" aria-expanded="false" aria-controls="install-help"><span aria-hidden="true">＋</span> 安装应用</button>
+        <div id="install-help" hidden>在 Chrome 或 Edge 中，从地址栏或浏览器菜单选择「安装」或「将此网站作为应用安装」。</div>
+        <p>索引保存在当前浏览器。</p>
+      </div>
+    </aside>
+    <main>
+      <header class="top">
+        <div><h1>文件库</h1><p>搜索你选定的桌面和本地文件夹。</p></div>
+        <button type="button" class="primary" id="add-folder"><span aria-hidden="true">＋</span> 添加文件夹</button>
+        <input type="file" id="directory-input" webkitdirectory multiple hidden>
+      </header>
+      <section class="workspace" aria-labelledby="listing-title">
+        <div class="toolbar">
+          <label class="search"><span class="search-icon" aria-hidden="true"></span><span class="sr-only">搜索文件名、路径或扩展名</span><input type="search" id="query" autocomplete="off" placeholder="搜索文件名、路径或扩展名"></label>
+          <label class="sort"><span class="sr-only">排序</span><select id="sort"><option value="recent">最近修改</option><option value="name">名称排序</option><option value="size">大小排序</option></select></label>
+        </div>
+        <div class="filters" id="filters" aria-label="文件类型"></div>
+        <div class="listing-head">
+          <div><h2 id="listing-title">全部文件夹</h2><span id="result-count"></span></div>
+          <div id="folder-actions" hidden>
+            <button type="button" class="secondary" id="refresh-folder">重新扫描</button>
+            <button type="button" class="secondary" id="remove-folder">移除索引</button>
+          </div>
+        </div>
+        <p id="status" role="status" class="status"></p>
+        <div class="empty" id="empty">
+          <div class="empty-icon" aria-hidden="true"><span class="folder-symbol"></span></div>
+          <h2 id="empty-title">添加一个文件夹</h2>
+          <p id="empty-copy">选择「桌面」或一个子文件夹，建立文件名和路径的索引。</p>
+          <div class="empty-actions"><button type="button" class="secondary" id="empty-add">选择文件夹</button></div>
+        </div>
+        <div id="table-wrap" hidden>
+          <table>
+            <thead><tr><th scope="col">文件名</th><th scope="col">路径</th><th scope="col">修改时间</th><th scope="col">大小</th></tr></thead>
+            <tbody id="files"></tbody>
+          </table>
+          <nav class="pager" id="pagination" aria-label="文件列表分页" hidden>
+            <button type="button" class="secondary" id="previous">上一页</button><span id="page-number"></span><button type="button" class="secondary" id="next">下一页</button>
+          </nav>
+        </div>
+      </section>
+    </main>
+  </div>
+  <dialog id="file-dialog" aria-labelledby="detail-name">
+    <div class="dialog-head"><h2 id="detail-name"></h2><form method="dialog"><button type="submit" class="secondary">关闭</button></form></div>
+    <p id="detail-path"></p><p id="detail-meta"></p>
+    <div class="detail-actions">
+      <button type="button" class="secondary" id="preview-file">预览</button>
+      <button type="button" class="secondary" id="save-file">下载副本</button>
+      <button type="button" class="secondary" id="copy-path">复制相对路径</button>
+      <a class="secondary" id="shortcut-link" target="_blank" rel="noopener noreferrer" hidden>打开快捷方式网址</a>
+    </div>
+    <p class="status" id="detail-status" role="status"></p>
+    <div id="preview"></div>
+  </dialog>
+</body>
+</html>

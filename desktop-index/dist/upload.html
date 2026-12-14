@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#103c35">
+  <title>投递箱 · 研途手记</title>
+  <link rel="icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+  <style>
+    body { margin: 0; background: #f4f7f6; color: #17332e; font: 15px/1.6 "Segoe UI", "Microsoft YaHei", sans-serif; }
+    main { max-width: 860px; margin: 0 auto; padding: 32px 20px 60px; }
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    h2 { margin: 28px 0 10px; font-size: 16px; }
+    .hint { color: #6e8781; font-size: 13px; margin: 0 0 18px; }
+    .drop { border: 2px dashed #a8c4bd; border-radius: 14px; padding: 40px 20px; text-align: center;
+            background: #fbfdfc; transition: border-color .15s, background .15s; }
+    .drop.hot { border-color: #2f9e7d; background: #effaf5; }
+    .drop button { margin-left: 6px; }
+    .status { min-height: 22px; color: #4b6b64; font-size: 13px; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { display: flex; gap: 12px; justify-content: space-between; align-items: baseline;
+         padding: 10px 4px; border-bottom: 1px solid #e4ecea; }
+    li .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    li .meta { color: #7b918c; font-size: 12px; white-space: nowrap; }
+    .empty { color: #7b918c; font-size: 13px; }
+    details { margin: 10px 0; background: white; padding: 12px; border-radius: 10px; overflow-wrap: anywhere; }
+    summary { cursor: pointer; font-weight: 600; }
+    details p { white-space: pre-wrap; margin-top: 8px; }
+    a.back { color: #2f7d68; text-decoration: none; font-size: 13px; }
+  </style>
+</head>
+<body>
+<main>
+  <a class="back" href="./files.html">← 文件库</a>
+  <h1>投递箱</h1>
+  <p class="hint">把课程资料、真题、笔记拖进来。文件会复制到 <code>planner-data/files</code>，
+    支持文本、文字版 PDF、Word 正文和表格。PNG、JPEG、WebP 用本机模型识别，识别文字会加入检索库。</p>
+
+  <div class="drop" id="drop">
+    把文件拖到这里，或 <button type="button" id="pick">选择文件</button>
+  </div>
+  <input id="input" type="file" multiple hidden>
+  <p class="status" id="status" role="status"></p>
+  <div id="results"></div>
+
+  <h2>已投递 <span class="empty" id="count"></span></h2>
+  <ul id="list"></ul>
+</main>
+<script>
+const drop = document.getElementById('drop');
+const input = document.getElementById('input');
+const status = document.getElementById('status');
+const list = document.getElementById('list');
+const count = document.getElementById('count');
+
+function row(file) {
+  const li = document.createElement('li');
+  const name = document.createElement('span');
+  name.className = 'name';
+  name.textContent = file.name;
+  name.title = file.path;
+  const meta = document.createElement('span');
+  meta.className = 'meta';
+  const kb = Math.max(1, Math.round(file.bytes / 1024));
+  const when = new Date(file.added_at * 1000).toLocaleDateString();
+  meta.textContent = `${kb}KB · ${file.chars} 字 · ${when}`;
+  li.append(name, meta);
+  return li;
+}
+
+async function refresh() {
+  try {
+    const response = await fetch('./api/files');
+    const data = await response.json();
+    list.replaceChildren(...(data.files || []).map(row));
+    count.textContent = (data.files || []).length ? `${data.files.length} 份` : '还没有文件';
+  } catch (error) {
+    status.textContent = '读取列表失败：' + error.message;
+  }
+}
+
+async function upload(file) {
+  status.textContent = /\.(png|jpe?g|webp)$/i.test(file.name)
+    ? '正在本机识别 ' + file.name + '，首次加载模型可能需要几十秒…'
+    : '正在上传 ' + file.name + '…';
+  try {
+    const response = await fetch('./api/files?name=' + encodeURIComponent(file.name), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream' },
+      body: file,
+    });
+    const data = await response.json();
+    if (data.file?.recognition || data.file?.warning) {
+      const panel = document.createElement('details');
+      const title = document.createElement('summary');
+      title.textContent = file.name + (data.file.warning ? ' · 识别失败' : ' · 识别结果');
+      const body = document.createElement('p');
+      body.textContent = data.file.warning || data.file.recognition;
+      panel.open = true;
+      panel.append(title, body);
+      document.getElementById('results').prepend(panel);
+    }
+    status.textContent = data.ok
+      ? `${data.file.duplicate ? '已存在' : '已收'}：${file.name}（${data.file.chars} 字）`
+      : '失败：' + (data.error || response.status);
+  } catch (error) {
+    status.textContent = '上传失败：' + error.message;
+  }
+}
+
+drop.addEventListener('dragover', (event) => { event.preventDefault(); drop.classList.add('hot'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('hot'));
+drop.addEventListener('drop', async (event) => {
+  event.preventDefault();
+  drop.classList.remove('hot');
+  for (const file of event.dataTransfer.files) await upload(file);
+  await refresh();
+});
+document.getElementById('pick').addEventListener('click', () => input.click());
+input.addEventListener('change', async () => {
+  for (const file of input.files) await upload(file);
+  input.value = '';
+  await refresh();
+});
+refresh();
+</script>
+</body>
+</html>

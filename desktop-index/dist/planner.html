@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#103c35">
+  <title>时间管理 · 研途手记</title>
+  <link rel="icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./planner.css">
+  <script src="./planner.js" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand"><img src="./icon-192.png" width="38" height="38" alt="">研途手记</div>
+      <nav class="plan-nav" aria-label="工作区"><a href="./">学习手记</a><a href="./files.html">文件库</a><a aria-current="page" href="http://127.0.0.1:8767/planner">时间管理</a></nav>
+    </aside>
+    <main>
+      <header class="top"><div><h1>时间管理</h1><p id="summary">正在读取任务…</p></div></header>
+      <section class="workspace" aria-labelledby="form-title">
+        <h2 id="form-title">新建任务</h2>
+        <form id="task-form">
+          <label>任务名称<input id="task-title" required maxlength="180" placeholder="例如，做一套六级阅读"></label>
+          <label>计划时间（北京时间）<input id="due" type="datetime-local" required></label>
+          <label class="mail"><input id="remind" type="checkbox" checked> Gmail 提醒我</label>
+          <p class="hint" id="mail-hint"></p>
+          <div><button class="primary" id="save" type="submit" disabled>添加任务</button> <button class="secondary" id="cancel" type="button" hidden>取消编辑</button></div>
+        </form>
+      </section>
+      <section class="workspace plan-list" aria-labelledby="list-title"><h2 id="list-title">我的任务</h2>
+        <div class="filters" id="views"><button class="filter" data-view="open" aria-pressed="true">待办</button><button class="filter" data-view="done" aria-pressed="false">已完成</button></div>
+        <p role="status" class="status" id="message"></p>
+        <ul id="tasks"></ul><p class="hint" id="empty"></p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

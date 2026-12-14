@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+.env
+*.log
+
+# 个人数据与密钥：永远不要提交
+planner-data/
+pair.local.json
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+# 本地应用与第三方缓存
+desktop-index/.git/
+desktop-index/.openai/
+.idea/
+.vscode/
+.hf-cache/

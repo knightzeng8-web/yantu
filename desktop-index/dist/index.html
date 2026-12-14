@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#103c35"><meta name="description" content="记录每日备考进度，分时段安排计划，按周与按月复习。">
+  <title>研途手记</title>
+  <link rel="icon" href="./icon-192.png"><link rel="manifest" href="./app.webmanifest">
+  <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./planner.css"><link rel="stylesheet" href="./study.css">
+  <script defer src="./study.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><img src="./icon-192.png" alt="" width="38" height="38">研途手记</div>
+    <nav class="plan-nav" aria-label="工作区"><a href="./" aria-current="page">学习手记</a><a href="./files.html">文件库</a><a href="http://127.0.0.1:8767/planner">时间管理</a></nav>
+    <div class="sidebar-footer">学习记录保存在当前浏览器。</div>
+  </aside>
+  <main>
+    <header class="top"><div><h1>学习手记</h1><p id="today"></p></div><button class="primary" id="new-note">＋ 记一笔</button></header>
+    <section class="workspace daily" aria-labelledby="daily-title">
+      <div><h2 id="daily-title">今天怎么推进</h2><p id="daily-progress"></p></div>
+      <div id="daily-next"></div>
+      <div id="recent-note"></div>
+    </section>
+    <div class="overview">
+      <section class="exam" aria-labelledby="exam-title">
+        <h2 id="exam-title">2028 考研初试倒计时</h2><p class="days"><strong id="countdown"></strong><span id="day-unit">天</span></p>
+        <div class="exam-footer"><span id="target-label"></span><button id="change-target">修改日期</button></div>
+      </section>
+      <section class="workspace reviews"><h2>复习提醒</h2><div id="reviews"></div></section>
+    </div>
+    <section class="workspace schedule">
+      <div class="section-head"><h2>分时段计划</h2>
+        <div class="plan-controls">
+          <button class="secondary" id="previous-day" aria-label="前一天">‹</button>
+          <label class="sr-only" for="plan-date">计划日期</label><input type="date" id="plan-date" required>
+          <button class="secondary" id="next-day" aria-label="后一天">›</button>
+          <button class="secondary" id="today-plan">回到今天</button>
+        </div>
+      </div>
+      <div class="slots" id="slots"></div>
+    </section>
+    <section class="workspace log" id="history">
+      <div class="section-head"><h2 id="history-title" tabindex="-1">进度记录</h2><div class="history-controls">
+        <label class="sr-only" for="note-search">搜索进度记录</label><input id="note-search" type="search" placeholder="搜索进度记录">
+        <label class="sr-only" for="period">查看时间范围</label><select id="period"><option value="all">全部时间</option><option value="week">本周</option><option value="month">本月</option></select>
+      </div></div>
+      <div id="review-context" class="review-context" hidden></div>
+      <div class="filters" id="subjects" aria-label="筛选科目"></div>
+      <div id="stats"></div><div id="entries"></div>
+    </section>
+    <div id="message" role="status" aria-live="polite"></div>
+  </main>
+</div>
+<dialog id="note-dialog" aria-labelledby="note-title"><form id="note-form">
+  <div class="dialog-head"><h2 id="note-title">记一笔</h2><button type="button" class="close" aria-label="关闭">×</button></div>
+  <div class="fields"><label>科目<select id="subject"></select></label><label>记录日期<input id="note-date" type="date" required></label></div>
+  <div id="english-fields"><label>题型<input id="exercise" list="types" maxlength="50" placeholder="选择或输入题型"><datalist id="types"></datalist></label>
+  <div class="fields"><label>完成题数<input id="total" type="number" min="1" max="99999" step="1"></label><label>答对题数（选填）<input id="correct" type="number" min="0" step="1"></label></div><p class="hint" id="rate"></p></div>
+  <label id="skill-field">课外技能名称<input id="skill" maxlength="60" list="skill-names" placeholder="填写你想跟进的技能"><datalist id="skill-names"></datalist></label>
+  <label><span id="note-caption">进度笔记</span><textarea id="note" rows="4" maxlength="5000"></textarea></label>
+  <div class="actions"><button type="button" class="secondary" data-close>取消</button><button class="primary">保存记录</button></div>
+</form></dialog>
+<dialog id="plan-dialog" aria-labelledby="plan-title"><form id="plan-form">
+  <div class="dialog-head"><h2 id="plan-title">编辑计划</h2><button type="button" class="close" aria-label="关闭">×</button></div>
+  <div class="fields"><label>开始时间<input type="time" id="start" required></label><label>结束时间<input type="time" id="end" required></label></div>
+  <label>计划内容<textarea id="plan-text" rows="4" maxlength="2000"></textarea></label>
+  <div class="actions"><button type="button" class="secondary" data-close>取消</button><button class="primary">保存计划</button></div>
+</form></dialog>
+<dialog id="date-dialog" aria-labelledby="date-title"><form id="date-form">
+  <div class="dialog-head"><h2 id="date-title">初试目标日期</h2><button type="button" class="close" aria-label="关闭">×</button></div>
+  <label>初试首日<input type="date" id="target" required></label>
+  <p class="hint">默认按 2027 年 12 月 18 日估算。正式日期以<a href="https://yz.chsi.com.cn/" target="_blank" rel="noopener noreferrer">中国研究生招生信息网</a>公告为准。</p>
+  <div class="actions"><button type="button" class="secondary" id="estimate">恢复预估日期</button><button class="primary">保存日期</button></div>
+</form></dialog>
+</body></html>

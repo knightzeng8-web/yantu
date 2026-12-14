@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#103c35">
+  <title>学习简报 · 研途手记</title>
+  <link rel="icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+  <style>
+    body { margin: 0; background: #f4f7f6; color: #17332e; font: 15px/1.65 "Segoe UI", "Microsoft YaHei", sans-serif; }
+    main { max-width: 900px; margin: 0 auto; padding: 32px 20px 60px; }
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    .hint { color: #6e8781; font-size: 13px; margin: 0 0 18px; }
+    .bar { display: flex; gap: 12px; align-items: center; margin-bottom: 18px; }
+    pre { background: #fbfdfc; border: 1px solid #e0e9e6; border-radius: 12px; padding: 20px;
+          white-space: pre-wrap; word-break: break-word; font: 15px/1.8 ui-monospace, Consolas, "Microsoft YaHei", monospace; min-height: 120px; }
+    ul { list-style: none; padding: 0; margin: 18px 0 0; }
+    li { display: flex; justify-content: space-between; padding: 9px 4px; border-bottom: 1px solid #e4ecea; cursor: pointer; }
+    li:hover { background: #eef5f2; }
+    .muted { color: #7b918c; font-size: 12px; }
+    .status { color: #4b6b64; font-size: 13px; min-height: 20px; }
+    a.back { color: #2f7d68; text-decoration: none; font-size: 13px; }
+  </style>
+</head>
+<body>
+<main>
+  <a class="back" href="./files.html">← 文件库</a>
+  <h1>学习简报</h1>
+  <p class="hint">本机按数据来源统计进度，检索手记和投递资料，用本地模型生成复习建议。手动生成会保存到历史。</p>
+  <div class="bar">
+    <button type="button" id="make">生成今天的</button>
+    <span class="status" id="status" role="status"></span>
+  </div>
+  <pre id="body">加载中…</pre>
+  <h2 style="font-size:16px;margin:26px 0 4px">历史</h2>
+  <ul id="list"></ul>
+</main>
+<script>
+const body = document.getElementById('body');
+const list = document.getElementById('list');
+const status = document.getElementById('status');
+
+function show(text) { body.textContent = text; }
+
+function item(brief) {
+  const li = document.createElement('li');
+  const left = document.createElement('span');
+  left.textContent = brief.day;
+  const right = document.createElement('span');
+  right.className = 'muted';
+  right.textContent = new Date(brief.created_at * 1000).toLocaleTimeString();
+  li.append(left, right);
+  li.addEventListener('click', () => show(brief.body));
+  return li;
+}
+
+async function refresh() {
+  try {
+    const response = await fetch('./api/briefs');
+    const data = await response.json();
+    const briefs = data.briefs || [];
+    list.replaceChildren(...briefs.map(item));
+    if (briefs.length) show(briefs[0].body);
+    else show('还没有简报。点「生成今天的」试试。');
+  } catch (error) {
+    show('读取失败：' + error.message);
+  }
+}
+
+const make = document.getElementById('make');
+make.addEventListener('click', async () => {
+  make.disabled = true;
+  status.textContent = '正在统计和检索，本机模型首次加载可能需要几十秒…';
+  try {
+    const response = await fetch('./api/brief', { method: 'POST' });
+    const data = await response.json();
+    status.textContent = data.ok ? '已生成' : ('失败：' + (data.error || response.status));
+    if (data.ok) {
+      if (data.brief.facts.analysis !== 'ok') status.textContent = '已保存统计，详见下方说明';
+      await refresh();
+      show(data.brief.body);
+    }
+  } catch (error) {
+    status.textContent = '生成失败：' + error.message;
+  } finally {
+    make.disabled = false;
+  }
+});
+
+refresh();
+</script>
+</body>
+</html>
